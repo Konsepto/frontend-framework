@@ -261,7 +261,10 @@ export class NavigationMenu {
 		this.updateState();
 	}
 
-	// Measures a submenu for the 'slide' transition and picks its direction
+	// Measures a submenu for the 'slide' transition and picks its direction. Only a sideways (slide-x)
+	// submenu is measured and set at its content width (max-content, its items as wide); a submenu that
+	// slides down keeps the width of its styles (e.g. 100 % of the item in a mobile menu), as with the
+	// jQuery plugin of the 2022 framework.
 	measure(submenu) {
 		let currentWidth = 0;
 		let currentHeight = 0;
@@ -271,17 +274,25 @@ export class NavigationMenu {
 		}
 		submenu.style.display = 'block';
 		submenu.style.overflow = 'hidden';
-		const items = childrenMatching(submenu, 'li');
-		items.forEach(li => { li.style.width = 'auto'; });
-		submenu.style.width = 'max-content';
-		const fullWidth = contentSize(submenu, 'width');
-		// Items as wide as the submenu (before measuring its height)
-		items.forEach(li => { li.style.width = fullWidth + 'px'; });
-		submenu.style.height = 'auto';
-		const fullHeight = contentSize(submenu, 'height');
 		const box = submenu.getBoundingClientRect();
 		const parentBox = submenu.parentElement.getBoundingClientRect();
 		const direction = box.top - parentBox.top < box.left - parentBox.left ? 'slide-x' : 'slide-y';
+		const items = childrenMatching(submenu, 'li');
+		let fullWidth;
+		if (direction === 'slide-x') {
+			items.forEach(li => { li.style.width = 'auto'; });
+			submenu.style.width = 'max-content';
+			fullWidth = contentSize(submenu, 'width');
+			// Items as wide as the submenu (before measuring its height)
+			items.forEach(li => { li.style.width = fullWidth + 'px'; });
+		}
+		else {
+			submenu.style.width = '';
+			items.forEach(li => { li.style.width = ''; });
+			fullWidth = contentSize(submenu, 'width');
+		}
+		submenu.style.height = 'auto';
+		const fullHeight = contentSize(submenu, 'height');
 		return { currentWidth, currentHeight, fullWidth, fullHeight, direction };
 	}
 
