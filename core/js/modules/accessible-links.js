@@ -6,7 +6,8 @@ License: The MIT License
 
 Adds assistive texts (in parentheses) and classes / icon spans to links by type: anchor, protocol
 (email, phone, application), file type, external host and new tab. Same output as
-jquery.ff.accessibleLinks.js. Hide the assistive texts from sighted users with CSS if you wish.
+jquery.ff.accessibleLinks.js, except that an assistive text that only repeats the link text is
+left out. Hide the assistive texts from sighted users with CSS if you wish.
 https://webaim.org/techniques/hypertext/hypertext_links
 
 Usage:
@@ -69,9 +70,12 @@ const WEB_PAGE = /\.(html?|xhtml|xml|jhtml|php[345]?|cfm|cgi|pl|py|aspx?|axd|asx
 
 const processed = new WeakSet();
 
+// The assistive text is left out when the link text already says the same (a link "Phone" to a tel:
+// address would be read "Phone (phone)"); the class and the icon span stay.
 function mark(link, type, iconClass, label) {
 	link.classList.add('accessible-link', 'link-' + type);
-	link.insertAdjacentHTML('beforeend', `<span class="${iconClass}"><span class="assistive text">(${label})</span></span>`);
+	const redundant = link.textContent.trim().toLocaleLowerCase() === label.toLocaleLowerCase();
+	link.insertAdjacentHTML('beforeend', `<span class="${iconClass}">${redundant ? '' : `<span class="assistive text">(${label})</span>`}</span>`);
 }
 
 function enhance(a, t) {
