@@ -187,11 +187,38 @@ export class NavigationMenu {
 				}
 			});
 		}
+		// Escape collapses the expanded submenus; when the focus was in one, it goes back to the toggle
+		// of the outermost expanded item (a focused link in a hidden submenu would drop the focus to the
+		// body, WCAG 2.4.3). With nothing expanded the key goes on (e.g. to a drawer around the menu).
 		element.addEventListener('keyup', event => {
-			if (event.key === 'Escape') {
-				this.collapseAll();
+			if (event.key !== 'Escape') {
+				return;
 			}
+			const expanded = [...element.querySelectorAll('li.expanded')];
+			if (!expanded.length) {
+				return;
+			}
+			const focused = document.activeElement;
+			const outer = expanded.find(item => item.contains(focused));
+			this.collapseAll();
+			if (outer) {
+				childrenMatching(outer, '.toggle')[0]?.focus();
+			}
+			event.stopPropagation();
 		});
+		// Escape also hides a submenu shown by hover, wherever the focus is (WCAG 1.4.13: content shown on
+		// hover can be dismissed without moving the pointer); it shows again when the pointer re-enters
+		if (settings.hover) {
+			document.addEventListener('keydown', event => {
+				if (event.key !== 'Escape') {
+					return;
+				}
+				for (const item of [...element.querySelectorAll('li.hovering:not(.expanded)')].reverse()) {
+					item.classList.remove('hovering');
+					this.hideSubmenu(item, 'hover');
+				}
+			});
+		}
 	}
 
 	// Classes, ARIA attributes and toggle label of a menu item

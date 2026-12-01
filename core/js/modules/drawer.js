@@ -130,11 +130,20 @@ export class Drawer {
 				});
 			}
 		}
-		element.addEventListener('keyup', event => {
-			if (event.key === 'Escape') {
-				this.close();
+		// Escape closes an open drawer from inside it or from its toggle button; the focus that was inside
+		// goes back to the button (a focused element in a closed drawer would drop the focus to the body)
+		const escape = event => {
+			if (event.key !== 'Escape' || this.state === 'closed') {
+				return;
 			}
-		});
+			const inside = element.contains(document.activeElement);
+			this.close();
+			if (inside) {
+				this.toggleButton?.focus();
+			}
+		};
+		element.addEventListener('keyup', escape);
+		this.toggleButton?.addEventListener('keyup', escape);
 	}
 
 	toggle() {

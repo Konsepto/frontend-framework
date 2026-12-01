@@ -78,8 +78,15 @@ function mark(link, type, iconClass, label) {
 	link.insertAdjacentHTML('beforeend', `<span class="${iconClass}">${redundant ? '' : `<span class="assistive text">(${label})</span>`}</span>`);
 }
 
+// Skip links and Contact Form 7's error summary (links to the invalid fields) say what they do: no
+// "(anchor)" after them
+const NO_ANCHOR_TEXT = '.skip-link, .screen-reader-response';
+
 function enhance(a, t) {
 	if (a.pathname === location.pathname && a.hash && a.hash !== '#') {
+		if (a.closest(NO_ANCHOR_TEXT)) {
+			return;
+		}
 		mark(a, 'anchor', 'link-anchor-icon', t['anchor']);
 	}
 	else if (a.protocol !== 'javascript:' && a.href) {
